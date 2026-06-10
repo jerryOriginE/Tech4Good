@@ -1,618 +1,325 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 
-import {
-  Box,
-  Typography,
-  Button,
-  Avatar,
-  LinearProgress,
-  IconButton,
-  Paper,
-  BottomNavigation,
-  BottomNavigationAction,
-  Stack,
-  Chip,
-} from "@mui/material";
+const QRIcon = () => (
+  <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="4" width="32" height="32" rx="4" stroke="#2d6a2d" strokeWidth="4" fill="none"/>
+    <rect x="12" y="12" width="16" height="16" rx="2" fill="#2d6a2d"/>
+    <rect x="54" y="4" width="32" height="32" rx="4" stroke="#2d6a2d" strokeWidth="4" fill="none"/>
+    <rect x="62" y="12" width="16" height="16" rx="2" fill="#2d6a2d"/>
+    <rect x="4" y="54" width="32" height="32" rx="4" stroke="#2d6a2d" strokeWidth="4" fill="none"/>
+    <rect x="12" y="62" width="16" height="16" rx="2" fill="#2d6a2d"/>
+    <rect x="54" y="54" width="14" height="14" rx="2" fill="#2d6a2d"/>
+    <rect x="72" y="54" width="14" height="14" rx="2" fill="#2d6a2d"/>
+    <rect x="54" y="72" width="14" height="14" rx="2" fill="#2d6a2d"/>
+    <rect x="72" y="72" width="14" height="14" rx="2" fill="#2d6a2d"/>
+  </svg>
+);
 
-import { styled } from "@mui/material/styles";
+const ARSLogo = () => (
+  <div style={{
+    width: 48, height: 48, borderRadius: "50%",
+    background: "#4a9e4a", display: "flex", alignItems: "center", justifyContent: "center",
+    color: "white", fontWeight: "bold", fontSize: 13, letterSpacing: 1,
+    flexDirection: "column", lineHeight: 1.1
+  }}>
+    <span>ARS</span>
+  </div>
+);
 
-import { motion } from "framer-motion";
+const BellIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a9e4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  </svg>
+);
 
-import {
-  Home,
-  QrCode,
-  Activity,
-  User,
-  Menu,
-  Leaf,
-  ShieldCheck,
-  LogOut,
-  Bell,
-  Sparkles,
-  TrendingUp,
-} from "lucide-react";
+const UserIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a9e4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </svg>
+);
+
+const HomeIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+    <polyline points="9 22 9 12 15 12 15 22"/>
+  </svg>
+);
+
+const ActivityIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a7a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+  </svg>
+);
+
+const SettingsIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a7a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+);
+
+const RouteIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>
+  </svg>
+);
+
+const CampaignIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+  </svg>
+);
+
+const ReportIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+    <polyline points="14 2 14 8 20 8"/>
+    <line x1="16" y1="13" x2="8" y2="13"/>
+    <line x1="16" y1="17" x2="8" y2="17"/>
+    <polyline points="10 9 9 9 8 9"/>
+  </svg>
+);
+
+const InfoIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="16" x2="12" y2="12"/>
+    <line x1="12" y1="8" x2="12.01" y2="8"/>
+  </svg>
+);
 
 export default function ARSDashboard() {
-  const [activeTab, setActiveTab] = useState("home");
+  const [activeNav, setActiveNav] = useState("Inicio");
 
-  const [newsIndex, setNewsIndex] = useState(0);
-
-  const news = [
-    "🌱 Nuevo centro de reciclaje disponible en ARS Norte",
-    "♻️ Obtén doble puntuación este fin de semana",
-    "🚀 Nueva actualización de recompensas ecológicas",
-    "🌍 Más de 20,000kg reciclados este mes",
+  const navItems = [
+    { label: "Inicio", icon: <HomeIcon /> },
+    { label: "Actividad", icon: <ActivityIcon /> },
+    { label: "Ajustes", icon: <SettingsIcon /> },
   ];
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setNewsIndex((prev) => (prev + 1) % news.length);
-    }, 3500);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const activities = [
+  const news = [
     {
-      title: "300 puntos obtenidos",
-      text: "Categorías recicladas",
-      points: "+300",
+      text: "Nueva ruta de recolección disponible en tu zona",
+      time: "Hoy · 09:14am",
+      tag: "Ruta",
+      icon: <RouteIcon />,
     },
     {
-      title: "Reciclaje completado",
-      text: "Centro ARS Norte",
-      points: "+150",
+      text: "Campaña de reciclaje electrónico: lleva tus residuos este fin de semana",
+      time: "Ayer · 03:30pm",
+      tag: "Campaña",
+      icon: <CampaignIcon />,
     },
     {
-      title: "Nuevo nivel desbloqueado",
-      text: "Nivel Plata",
-      points: "+500",
+      text: "Tu actividad del mes: 12 kg de residuos procesados correctamente",
+      time: "Mayo26 · 11:00am",
+      tag: "Informe",
+      icon: <ReportIcon />,
     },
   ];
 
   return (
-    <Container>
+    <div style={{
+      display: "flex", minHeight: "100vh", fontFamily: "'Inter', 'Segoe UI', sans-serif",
+      background: "#f0f7ee", fontSize: 14
+    }}>
+      {/* Sidebar */}
+      <aside style={{
+        width: 200, background: "#c8e6c8", display: "flex", flexDirection: "column",
+        padding: "24px 0 24px 0", minHeight: "100vh", flexShrink: 0
+      }}>
+        {/* Logo */}
+        <div style={{ padding: "0 20px 32px 20px" }}>
+          <ARSLogo />
+        </div>
 
-      {/* SIDEBAR */}
-      <Sidebar>
-
-        <LogoSection>
-          <LogoBox>A</LogoBox>
-
-          <Box>
-            <Typography variant="h6" fontWeight={800}>
-              ARS ECO
-            </Typography>
-
-            <Typography variant="body2" sx={{ opacity: 0.6 }}>
-              Plataforma sustentable
-            </Typography>
-          </Box>
-        </LogoSection>
-
-        <Stack spacing={1.5}>
-          <NavButton active={activeTab === "home"}>
-            <Home size={18} />
-            Inicio
-          </NavButton>
-
-          <NavButton active={activeTab === "key"}>
-            <QrCode size={18} />
-            Llave digital
-          </NavButton>
-
-          <NavButton active={activeTab === "activity"}>
-            <Activity size={18} />
-            Actividad
-          </NavButton>
-
-          <NavButton active={activeTab === "profile"}>
-            <User size={18} />
-            Perfil
-          </NavButton>
-        </Stack>
-
-        <LogoutButton>
-          <LogOut size={18} />
-          Cerrar sesión
-        </LogoutButton>
-      </Sidebar>
-
-      {/* MAIN */}
-      <Main>
-
-        {/* HEADER */}
-        <Header>
-
-          <Box>
-            <Typography variant="h4" fontWeight={800}>
-              Hola, Ana 👋
-            </Typography>
-
-            <Typography sx={{ opacity: 0.7 }}>
-              Sigue ayudando al planeta hoy
-            </Typography>
-          </Box>
-
-          <HeaderRight>
-
-            <NotificationButton>
-              <Bell size={18} />
-            </NotificationButton>
-
-            <ProfileSection>
-
-              <Box textAlign="right">
-                <Typography fontWeight={700}>
-                  Ana García
-                </Typography>
-
-                <Typography variant="body2" sx={{ opacity: 0.7 }}>
-                  Nivel Plata · 9,800 pts
-                </Typography>
-              </Box>
-
-              <Avatar
-                sx={{
-                  bgcolor: "#7bff9d",
-                  color: "#000",
-                  fontWeight: 800,
-                }}
-              >
-                A
-              </Avatar>
-            </ProfileSection>
-          </HeaderRight>
-        </Header>
-
-        {/* GRID */}
-        <ContentGrid>
-
-          {/* CARD 1 */}
-          <AnimatedCard
-            component={motion.div}
-            whileHover={{
-              y: -8,
-              scale: 1.02,
-            }}
-          >
-            <Row>
-
-              <Chip
-                icon={<Sparkles size={14} />}
-                label="Eco Score"
-                sx={{
-                  background: "#d4ffe1",
-                  color: "#14532d",
-                  fontWeight: 700,
-                }}
-              />
-
-              <TrendingUp color="#1f5d2e" />
-            </Row>
-
-            <PointsText>
-              9,800
-            </PointsText>
-
-            <Typography sx={{ color: "#5f5f5f", mb: 2 }}>
-              Faltan 10,200 pts para desbloquear Nivel Oro
-            </Typography>
-
-            <LinearProgress
-              variant="determinate"
-              value={49}
-              sx={{
-                height: 12,
-                borderRadius: 999,
-                backgroundColor: "#d9d9d9",
-
-                "& .MuiLinearProgress-bar": {
-                  background:
-                    "linear-gradient(90deg,#38ef7d,#11998e)",
-                },
+        {/* Nav Items */}
+        <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          {navItems.map(({ label, icon }) => (
+            <button
+              key={label}
+              onClick={() => setActiveNav(label)}
+              style={{
+                display: "flex", alignItems: "center", gap: 10,
+                padding: "10px 20px", border: "none", cursor: "pointer",
+                background: activeNav === label ? "#b2d8b2" : "transparent",
+                borderRadius: activeNav === label ? "0 20px 20px 0" : 0,
+                color: "#2d6a2d", fontWeight: activeNav === label ? 700 : 500,
+                fontSize: 15, textAlign: "left", transition: "background 0.15s",
+                marginRight: activeNav === label ? 0 : 0,
               }}
-            />
-          </AnimatedCard>
-
-          {/* CARD 2 */}
-          <GlassCard
-            component={motion.div}
-            whileHover={{
-              y: -8,
-            }}
-          >
-            <Row>
-
-              <Typography variant="h6" fontWeight={700}>
-                Llave Digital
-              </Typography>
-
-              <ShieldCheck color="#7bff9d" />
-            </Row>
-
-            <QRContainer>
-
-              <QRPlaceholder
-                component={motion.div}
-                animate={{
-                  rotate: [0, 1, -1, 0],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                }}
-              >
-                QR
-              </QRPlaceholder>
-
-              <Typography sx={{ mt: 2, opacity: 0.8 }}>
-                Escanea para reciclar
-              </Typography>
-
-              <PrimaryButton variant="contained">
-                Descargar QR
-              </PrimaryButton>
-            </QRContainer>
-          </GlassCard>
-
-          {/* CARD 3 */}
-          <GreenCard
-            component={motion.div}
-            whileHover={{
-              y: -8,
-            }}
-          >
-            <Typography
-              variant="h6"
-              fontWeight={700}
-              mb={3}
             >
-              Actividad reciente
-            </Typography>
+              {icon}
+              {label}
+            </button>
+          ))}
+        </nav>
+      </aside>
 
-            <Stack spacing={2}>
-              {activities.map((item, index) => (
-                <ActivityCard
-                  key={index}
-                  component={motion.div}
-                  whileHover={{
-                    x: 5,
-                  }}
-                >
-                  <Box>
-                    <Typography fontWeight={700}>
-                      {item.title}
-                    </Typography>
+      {/* Main */}
+      <main style={{ flex: 1, display: "flex", flexDirection: "column", background: "#f0f7ee" }}>
+        {/* Top bar */}
+        <header style={{
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          padding: "18px 32px", background: "#f0f7ee"
+        }}>
+          <div>
+            <div style={{ fontSize: 22, fontWeight: 700, color: "#222" }}>
+              ¡Hola, <span style={{ color: "#4a9e4a" }}>*usuario*</span>!
+            </div>
+            <div style={{ fontSize: 12, color: "#666", marginTop: 2 }}>
+              Sábado, 30 de mayo · Bienvenido de regreso
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            {/* Bell */}
+            <div style={{
+              width: 38, height: 38, borderRadius: "50%", border: "1.5px solid #b2d8b2",
+              background: "white", display: "flex", alignItems: "center", justifyContent: "center",
+              cursor: "pointer"
+            }}>
+              <BellIcon />
+            </div>
+            {/* User chip */}
+            <div style={{
+              display: "flex", alignItems: "center", gap: 8,
+              background: "white", border: "1.5px solid #b2d8b2",
+              borderRadius: 20, padding: "6px 14px 6px 8px", cursor: "pointer"
+            }}>
+              <div style={{
+                width: 28, height: 28, borderRadius: "50%", background: "#e8f5e8",
+                display: "flex", alignItems: "center", justifyContent: "center"
+              }}>
+                <UserIcon />
+              </div>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "#222" }}>*usuario*</div>
+                <div style={{ fontSize: 11, color: "#888" }}>Nivel xxxx</div>
+              </div>
+            </div>
+          </div>
+        </header>
 
-                    <Typography
-                      variant="body2"
-                      sx={{ opacity: 0.7 }}
-                    >
-                      {item.text}
-                    </Typography>
-                  </Box>
+        {/* Content */}
+        <div style={{ padding: "0 32px 32px 32px", flex: 1 }}>
+          {/* Top cards row */}
+          <div style={{ display: "flex", gap: 20, marginBottom: 20 }}>
+            {/* Points card */}
+            <div style={{
+              flex: 1, background: "white", borderRadius: 16, padding: "24px 28px",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.06)"
+            }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "#888", letterSpacing: 1, textTransform: "uppercase" }}>
+                  Puntos obtenidos
+                </div>
+                <div style={{
+                  width: 36, height: 36, borderRadius: 10, border: "1.5px solid #b2d8b2",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  background: "#f6fbf6"
+                }}>
+                  <InfoIcon />
+                </div>
+              </div>
 
-                  <Typography
-                    fontWeight={800}
-                    color="#9dffb3"
-                  >
-                    {item.points}
-                  </Typography>
-                </ActivityCard>
+              <div style={{ fontSize: 44, fontWeight: 800, color: "#111", margin: "16px 0 12px" }}>
+                9,800
+              </div>
+
+              {/* Progress bar */}
+              <div style={{ position: "relative", marginBottom: 6 }}>
+                <div style={{
+                  height: 7, background: "#e0f0e0", borderRadius: 99, overflow: "hidden"
+                }}>
+                  <div style={{
+                    width: "98%", height: "100%", background: "#2d6a2d", borderRadius: 99
+                  }} />
+                </div>
+                <span style={{
+                  position: "absolute", right: 0, top: -18,
+                  fontSize: 11, color: "#4a9e4a", fontWeight: 600
+                }}>98%</span>
+              </div>
+
+              <div style={{ fontSize: 11, color: "#aaa", marginTop: 8 }}>puntos totales</div>
+              <div style={{ fontSize: 12, color: "#4a9e4a", marginTop: 4, fontWeight: 500 }}>
+                200 pts al siguiente nivel
+              </div>
+            </div>
+
+            {/* QR card */}
+            <div style={{
+              width: 320, background: "white", borderRadius: 16, padding: "24px 28px",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
+              display: "flex", flexDirection: "column", alignItems: "flex-start"
+            }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#888", letterSpacing: 1, textTransform: "uppercase", marginBottom: 16 }}>
+                Mi código QR
+              </div>
+              <div style={{
+                background: "#f0f7ee", borderRadius: 16, padding: 20,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                width: "100%", boxSizing: "border-box"
+              }}>
+                <QRIcon />
+              </div>
+              <div style={{ textAlign: "center", width: "100%", marginTop: 14 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "#222" }}>Código de identificación</div>
+                <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>Escanea para registrar actividad</div>
+              </div>
+            </div>
+          </div>
+
+          {/* News card */}
+          <div style={{
+            background: "white", borderRadius: 16, padding: "24px 28px",
+            boxShadow: "0 1px 4px rgba(0,0,0,0.06)"
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#888", letterSpacing: 1, textTransform: "uppercase" }}>
+                Noticias y actualizaciones
+              </div>
+              <span style={{
+                background: "#e8f5e8", color: "#2d6a2d", borderRadius: 20,
+                padding: "4px 12px", fontSize: 12, fontWeight: 600
+              }}>3 nuevas</span>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+              {news.map((item, i) => (
+                <div key={i} style={{
+                  display: "flex", alignItems: "center", justifyContent: "space-between",
+                  padding: "14px 0",
+                  borderBottom: i < news.length - 1 ? "1px solid #f0f7ee" : "none"
+                }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                    <span style={{
+                      width: 9, height: 9, borderRadius: "50%", background: "#4a9e4a",
+                      flexShrink: 0, marginTop: 5
+                    }} />
+                    <div>
+                      <div style={{ fontSize: 14, color: "#222", fontWeight: 500 }}>{item.text}</div>
+                      <div style={{ fontSize: 12, color: "#4a9e4a", marginTop: 3 }}>{item.time}</div>
+                    </div>
+                  </div>
+                  <div style={{
+                    display: "flex", alignItems: "center", gap: 5,
+                    border: "1.5px solid #b2d8b2", borderRadius: 20,
+                    padding: "4px 12px", fontSize: 12, color: "#2d6a2d",
+                    fontWeight: 500, whiteSpace: "nowrap", marginLeft: 16,
+                    background: "white"
+                  }}>
+                    {item.icon}
+                    {item.tag}
+                  </div>
+                </div>
               ))}
-            </Stack>
-          </GreenCard>
-        </ContentGrid>
-
-        {/* NEWS TICKER */}
-        <NewsBar>
-
-          <NewsLabel>
-            Noticias
-          </NewsLabel>
-
-          <motion.div
-            key={newsIndex}
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Typography fontWeight={600}>
-              {news[newsIndex]}
-            </Typography>
-          </motion.div>
-        </NewsBar>
-
-        {/* MOBILE NAV */}
-        <MobileBottomNav
-          value={activeTab}
-          onChange={(e, value) => setActiveTab(value)}
-        >
-          <BottomNavigationAction
-            value="home"
-            icon={<Home />}
-            label="Inicio"
-          />
-
-          <BottomNavigationAction
-            value="key"
-            icon={<QrCode />}
-            label="QR"
-          />
-
-          <BottomNavigationAction
-            value="activity"
-            icon={<Activity />}
-            label="Actividad"
-          />
-
-          <BottomNavigationAction
-            value="profile"
-            icon={<User />}
-            label="Perfil"
-          />
-        </MobileBottomNav>
-
-      </Main>
-    </Container>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
-
-/* =========================
-STYLES
-========================= */
-
-const Container = styled(Box)({
-  minHeight: "100vh",
-  display: "flex",
-  background:
-    "#7a7030",
-  color: "white",
-});
-
-const Sidebar = styled(Box)(({ theme }) => ({
-  width: 280,
-  padding: 24,
-  display: "flex",
-  flexDirection: "column",
-
-  background: "rgba(255,255,255,0.05)",
-  backdropFilter: "blur(20px)",
-
-  borderRight: "1px solid rgba(255,255,255,0.08)",
-
-  [theme.breakpoints.down("lg")]: {
-    display: "none",
-  },
-}));
-
-const Main = styled(Box)({
-  flex: 1,
-  display: "flex",
-  flexDirection: "column",
-});
-
-const Header = styled(Box)({
-  height: 90,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  padding: "0 28px",
-
-  background: "rgba(255,255,255,0.04)",
-  backdropFilter: "blur(20px)",
-});
-
-const HeaderRight = styled(Box)({
-  display: "flex",
-  alignItems: "center",
-  gap: 18,
-});
-
-const NotificationButton = styled(IconButton)({
-  background: "rgba(255,255,255,0.08)",
-  color: "#fff",
-});
-
-const ContentGrid = styled(Box)(({ theme }) => ({
-  padding: 28,
-  display: "grid",
-  gap: 24,
-  gridTemplateColumns: "repeat(3,1fr)",
-
-  [theme.breakpoints.down("lg")]: {
-    gridTemplateColumns: "1fr",
-  },
-}));
-
-const AnimatedCard = styled(Paper)({
-  borderRadius: 30,
-  padding: 24,
-  background: "#fff",
-  color: "#000",
-
-  boxShadow:
-    "0 10px 40px rgba(0,0,0,0.25)",
-});
-
-const GlassCard = styled(Paper)({
-  borderRadius: 30,
-  padding: 24,
-
-  background: "rgba(255,255,255,0.08)",
-  color: "#fff",
-
-  backdropFilter: "blur(20px)",
-
-  border: "1px solid rgba(255,255,255,0.1)",
-});
-
-const GreenCard = styled(Paper)({
-  borderRadius: 30,
-  padding: 24,
-
-  background:
-    "linear-gradient(135deg,#174d2b,#0f2d1a)",
-
-  color: "#fff",
-});
-
-const NavButton = styled(Button)(({ active }) => ({
-  justifyContent: "flex-start",
-  gap: 12,
-  height: 56,
-  borderRadius: 18,
-  textTransform: "none",
-  fontWeight: 700,
-
-  background: active
-    ? "linear-gradient(90deg,#7bff9d,#2dd4bf)"
-    : "transparent",
-
-  color: active ? "#000" : "#fff",
-}));
-
-const LogoutButton = styled(Button)({
-  marginTop: "auto",
-  height: 56,
-  borderRadius: 18,
-  justifyContent: "flex-start",
-  gap: 12,
-
-  background: "rgba(255,0,0,0.15)",
-  color: "#fff",
-});
-
-const LogoSection = styled(Box)({
-  display: "flex",
-  alignItems: "center",
-  gap: 12,
-  marginBottom: 40,
-});
-
-const LogoBox = styled(Box)({
-  width: 52,
-  height: 52,
-  borderRadius: 18,
-
-  background:
-    "linear-gradient(135deg,#7bff9d,#00d084)",
-
-  color: "#000",
-
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-
-  fontWeight: 800,
-});
-
-const Row = styled(Box)({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-});
-
-const PointsText = styled(Typography)({
-  fontSize: 64,
-  fontWeight: 900,
-  marginTop: 20,
-});
-
-const QRContainer = styled(Box)({
-  marginTop: 24,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-});
-
-const QRPlaceholder = styled(Box)({
-  width: 180,
-  height: 180,
-  borderRadius: 28,
-
-  background:
-    "linear-gradient(135deg,#ffffff,#d4ffe1)",
-
-  color: "#000",
-
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-
-  fontWeight: 800,
-  fontSize: 40,
-});
-
-const PrimaryButton = styled(Button)({
-  marginTop: 20,
-  borderRadius: 16,
-  textTransform: "none",
-  padding: "12px 22px",
-
-  background:
-    "linear-gradient(90deg,#38ef7d,#11998e)",
-});
-
-const ActivityCard = styled(Box)({
-  background: "rgba(255,255,255,0.08)",
-  borderRadius: 20,
-  padding: 16,
-
-  display: "flex",
-  justifyContent: "space-between",
-  alignItems: "center",
-});
-
-const NewsBar = styled(Box)({
-  margin: "0 28px 28px 28px",
-  height: 70,
-
-  borderRadius: 22,
-
-  background:
-    "linear-gradient(90deg,#0f2d1a,#184924)",
-
-  display: "flex",
-  alignItems: "center",
-  gap: 18,
-
-  padding: "0 22px",
-
-  overflow: "hidden",
-});
-
-const NewsLabel = styled(Box)({
-  background: "#7bff9d",
-  color: "#000",
-
-  padding: "8px 16px",
-  borderRadius: 999,
-
-  fontWeight: 800,
-});
-
-const ProfileSection = styled(Box)({
-  display: "flex",
-  alignItems: "center",
-  gap: 14,
-});
-
-const MobileBottomNav = styled(BottomNavigation)(({ theme }) => ({
-  display: "none",
-
-  [theme.breakpoints.down("lg")]: {
-    display: "flex",
-
-    position: "sticky",
-    bottom: 0,
-
-    background: "rgba(15,45,26,0.95)",
-
-    backdropFilter: "blur(20px)",
-
-    height: 80,
-  },
-}));
