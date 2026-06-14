@@ -5,15 +5,15 @@ import balamLogo from '../assets/img/placeholders/balam_logo.svg';
 const pulseRotate = keyframes`
   0% {
     transform: translate(-50%, -50%) rotate(0deg) scale(1);
-    filter: drop-shadow(0 0 25px #00e5ff);
+    filter: drop-shadow(0 0 25px #7a9252);
   }
   50% {
     transform: translate(-50%, -50%) rotate(180deg) scale(1.05);
-    filter: drop-shadow(0 0 50px #00ffff);
+    filter: drop-shadow(0 0 50px #5c7f2a);
   }
   100% {
     transform: translate(-50%, -50%) rotate(360deg) scale(1);
-    filter: drop-shadow(0 0 25px #00e5ff);
+    filter: drop-shadow(0 0 25px #7a9252);
   }
 `;
 
@@ -22,7 +22,7 @@ export default function BackgroundLogo() {
     <Box
       component="img"
       src={balamLogo}
-      alt="BALAM Logo"
+      alt="ARS Logo"
       sx={{
         position: 'fixed',
         top: '50%',

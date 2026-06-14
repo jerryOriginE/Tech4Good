@@ -20,22 +20,29 @@ export default function CustomAlert({ open, onClose, message, severity = 'info' 
           onClose={onClose}
           severity={severity}
           sx={{
-            backgroundColor:
+            minWidth: { xs: 280, sm: 360 },
+            borderRadius: 3,
+            background:
               severity === 'success'
-                ? '#003b1f'
+                ? 'linear-gradient(180deg, rgba(247,251,240,0.98), rgba(227,240,208,0.98))'
                 : severity === 'error'
-                ? '#3b0000'
-                : '#001f3b',
-            color:
-              severity === 'success'
-                ? '#00FF7F'
-                : severity === 'error'
-                ? '#FF6B6B'
-                : '#00BFFF',
-            border: '1px solid rgba(0,191,255,0.3)',
-            fontFamily: 'Orbitron, sans-serif',
-            boxShadow: '0 0 15px rgba(0,191,255,0.4)',
-            textShadow: '0 0 6px rgba(0,191,255,0.4)',
+                ? 'linear-gradient(180deg, rgba(255,245,245,0.98), rgba(255,231,231,0.98))'
+                : 'linear-gradient(180deg, rgba(247,251,240,0.98), rgba(235,244,220,0.98))',
+            color: '#32412a',
+            border:
+              severity === 'error'
+                ? '1px solid rgba(138,62,62,0.18)'
+                : '1px solid rgba(122,146,82,0.18)',
+            fontFamily: 'Inter, Segoe UI, sans-serif',
+            boxShadow: '0 18px 40px rgba(61, 83, 30, 0.18)',
+            '& .MuiAlert-icon': {
+              color:
+                severity === 'success'
+                  ? '#4f6d2b'
+                  : severity === 'error'
+                  ? '#8a3e3e'
+                  : '#7a9252',
+            },
           }}
         >
           {message}

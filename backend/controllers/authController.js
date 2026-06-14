@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('../db');
 const logEvent = require('../utils/logger');
-const SECRET_KEY = process.env.JWT_SECRET || 'techgood4secret';
+const SECRET_KEY = process.env.JWT_SECRET || 'balam-secret-key';
 
 function getDefaultEmail(username, fallbackDomain = 'example.com') {
   return `${username}@${fallbackDomain}`;
@@ -55,11 +55,12 @@ async function register(req, res) {
   try {
     const passwordHash = bcrypt.hashSync(password, 10);
     const userEmail = email || getDefaultEmail(username);
+    const role = 'member';
     const [newUser] = await db('users')
-      .insert({ username, email: userEmail, password_hash: passwordHash, role: 'member'})
+      .insert({ username, email: userEmail, password_hash: passwordHash, role })
       .returning(['id']);
     res.json({ message: 'User registered successfully', userId: newUser.id });
-    logEvent(req.user.id, 'register', username, `User ${username} registered with role ${role}`);
+    logEvent(newUser.id || null, 'register', username, `User ${username} registered with role ${role}`);
   } catch (err) {
     console.error(err);
     if (err.message.includes('UNIQUE') || err.code === '23505')

@@ -1,325 +1,487 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Avatar,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Container,
+  Divider,
+  Paper,
+  Stack,
+  Typography,
+  useMediaQuery,
+} from '@mui/material';
+import {
+  Activity,
+  LayoutDashboard,
+  LogOut,
+  QrCode,
+  RefreshCw,
+  Settings2,
+  UserRound,
+} from 'lucide-react';
+import { apiRequest } from '../services/api';
 
-const QRIcon = () => (
-  <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="4" y="4" width="32" height="32" rx="4" stroke="#2d6a2d" strokeWidth="4" fill="none"/>
-    <rect x="12" y="12" width="16" height="16" rx="2" fill="#2d6a2d"/>
-    <rect x="54" y="4" width="32" height="32" rx="4" stroke="#2d6a2d" strokeWidth="4" fill="none"/>
-    <rect x="62" y="12" width="16" height="16" rx="2" fill="#2d6a2d"/>
-    <rect x="4" y="54" width="32" height="32" rx="4" stroke="#2d6a2d" strokeWidth="4" fill="none"/>
-    <rect x="12" y="62" width="16" height="16" rx="2" fill="#2d6a2d"/>
-    <rect x="54" y="54" width="14" height="14" rx="2" fill="#2d6a2d"/>
-    <rect x="72" y="54" width="14" height="14" rx="2" fill="#2d6a2d"/>
-    <rect x="54" y="72" width="14" height="14" rx="2" fill="#2d6a2d"/>
-    <rect x="72" y="72" width="14" height="14" rx="2" fill="#2d6a2d"/>
-  </svg>
-);
+const navItems = [
+  { label: 'Inicio', to: '/dashboard', icon: <LayoutDashboard size={18} /> },
+  { label: 'Actividad', to: '/activity', icon: <Activity size={18} /> },
+  { label: 'Perfil', to: '/profile', icon: <UserRound size={18} /> },
+  { label: 'Ajustes', to: '/settings', icon: <Settings2 size={18} /> },
+];
 
-const ARSLogo = () => (
-  <div style={{
-    width: 48, height: 48, borderRadius: "50%",
-    background: "#4a9e4a", display: "flex", alignItems: "center", justifyContent: "center",
-    color: "white", fontWeight: "bold", fontSize: 13, letterSpacing: 1,
-    flexDirection: "column", lineHeight: 1.1
-  }}>
-    <span>ARS</span>
-  </div>
-);
+function formatDate(value) {
+  if (!value) return 'Sin fecha';
+  return new Date(value).toLocaleString('es-MX', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
-const BellIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a9e4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-  </svg>
-);
+function statusLabel(status) {
+  return String(status || 'success').toLowerCase();
+}
 
-const UserIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a9e4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-    <circle cx="12" cy="7" r="4"/>
-  </svg>
-);
+export default function Showcase() {
+  const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width:900px)');
+  const [profile, setProfile] = useState(null);
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-const HomeIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-    <polyline points="9 22 9 12 15 12 15 22"/>
-  </svg>
-);
+  const loadDashboard = async () => {
+    setLoading(true);
+    setError('');
 
-const ActivityIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a7a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-  </svg>
-);
+    try {
+      const [profileData, logsData] = await Promise.all([
+        apiRequest('/auth/profile'),
+        apiRequest('/logs'),
+      ]);
 
-const SettingsIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a7a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="3"/>
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-  </svg>
-);
+      setProfile(profileData);
+      setLogs(Array.isArray(logsData) ? logsData : []);
+    } catch (err) {
+      setError(err.message || 'No se pudo cargar el panel');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-const RouteIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>
-  </svg>
-);
+  useEffect(() => {
+    loadDashboard();
+  }, []);
 
-const CampaignIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-  </svg>
-);
+  const metrics = useMemo(() => {
+    const total = logs.length;
+    const todayKey = new Date().toDateString();
+    const today = logs.filter((log) => new Date(log.timestamp).toDateString() === todayKey).length;
+    const successful = logs.filter((log) => statusLabel(log.status) !== 'error').length;
+    const successRate = total ? Math.round((successful / total) * 100) : 0;
 
-const ReportIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-    <polyline points="14 2 14 8 20 8"/>
-    <line x1="16" y1="13" x2="8" y2="13"/>
-    <line x1="16" y1="17" x2="8" y2="17"/>
-    <polyline points="10 9 9 9 8 9"/>
-  </svg>
-);
+    return { total, today, successful, successRate };
+  }, [logs]);
 
-const InfoIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d6a2d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10"/>
-    <line x1="12" y1="16" x2="12" y2="12"/>
-    <line x1="12" y1="8" x2="12.01" y2="8"/>
-  </svg>
-);
+  const displayName = profile?.username || localStorage.getItem('username') || 'usuario';
+  const role = profile?.role || localStorage.getItem('role') || 'member';
 
-export default function ARSDashboard() {
-  const [activeNav, setActiveNav] = useState("Inicio");
-
-  const navItems = [
-    { label: "Inicio", icon: <HomeIcon /> },
-    { label: "Actividad", icon: <ActivityIcon /> },
-    { label: "Ajustes", icon: <SettingsIcon /> },
-  ];
-
-  const news = [
-    {
-      text: "Nueva ruta de recolección disponible en tu zona",
-      time: "Hoy · 09:14am",
-      tag: "Ruta",
-      icon: <RouteIcon />,
-    },
-    {
-      text: "Campaña de reciclaje electrónico: lleva tus residuos este fin de semana",
-      time: "Ayer · 03:30pm",
-      tag: "Campaña",
-      icon: <CampaignIcon />,
-    },
-    {
-      text: "Tu actividad del mes: 12 kg de residuos procesados correctamente",
-      time: "Mayo26 · 11:00am",
-      tag: "Informe",
-      icon: <ReportIcon />,
-    },
-  ];
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('username');
+    localStorage.removeItem('id');
+    window.dispatchEvent(new Event('userUpdated'));
+    navigate('/login');
+  };
 
   return (
-    <div style={{
-      display: "flex", minHeight: "100vh", fontFamily: "'Inter', 'Segoe UI', sans-serif",
-      background: "#f0f7ee", fontSize: 14
-    }}>
-      {/* Sidebar */}
-      <aside style={{
-        width: 200, background: "#c8e6c8", display: "flex", flexDirection: "column",
-        padding: "24px 0 24px 0", minHeight: "100vh", flexShrink: 0
-      }}>
-        {/* Logo */}
-        <div style={{ padding: "0 20px 32px 20px" }}>
-          <ARSLogo />
-        </div>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        background:
+          'radial-gradient(circle at top left, rgba(147,167,101,0.28), transparent 34%), linear-gradient(180deg, #eef5e6 0%, #f8fbf1 50%, #edf5e4 100%)',
+        color: '#32412a',
+        pb: isMobile ? 10 : 4,
+      }}
+    >
+      <Container maxWidth="xl" sx={{ pt: { xs: 2, md: 4 }, pb: 4 }}>
+        <Stack spacing={2.5}>
+          <Paper
+            elevation={0}
+            sx={{
+              borderRadius: 4,
+              p: { xs: 2, md: 3 },
+              background: 'rgba(255,255,255,0.8)',
+              border: '1px solid rgba(122,146,82,0.16)',
+              backdropFilter: 'blur(10px)',
+            }}
+          >
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={2}
+              alignItems={{ xs: 'flex-start', sm: 'center' }}
+              justifyContent="space-between"
+            >
+              <Box>
+                <Typography variant="body2" sx={{ color: '#7a9252', fontWeight: 700, letterSpacing: 2 }}>
+                  PANEL PRINCIPAL
+                </Typography>
+                <Typography variant="h4" sx={{ mt: 0.5, fontWeight: 800, color: '#32412a' }}>
+                  Hola, {displayName}
+                </Typography>
+                <Typography sx={{ color: '#6d7d60', mt: 0.5 }}>
+                  {profile?.email || 'Sin correo registrado'} · nivel {role}
+                </Typography>
+              </Box>
 
-        {/* Nav Items */}
-        <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          {navItems.map(({ label, icon }) => (
-            <button
-              key={label}
-              onClick={() => setActiveNav(label)}
-              style={{
-                display: "flex", alignItems: "center", gap: 10,
-                padding: "10px 20px", border: "none", cursor: "pointer",
-                background: activeNav === label ? "#b2d8b2" : "transparent",
-                borderRadius: activeNav === label ? "0 20px 20px 0" : 0,
-                color: "#2d6a2d", fontWeight: activeNav === label ? 700 : 500,
-                fontSize: 15, textAlign: "left", transition: "background 0.15s",
-                marginRight: activeNav === label ? 0 : 0,
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                <Chip
+                  label={`${metrics.today} hoy`}
+                  sx={{ background: 'rgba(122,146,82,0.12)', color: '#4f6d2b', fontWeight: 700 }}
+                />
+                <Button
+                  onClick={loadDashboard}
+                  startIcon={<RefreshCw size={16} />}
+                  variant="outlined"
+                  sx={{ borderColor: 'rgba(122,146,82,0.3)', color: '#4f6d2b' }}
+                >
+                  Actualizar
+                </Button>
+                <Button
+                  onClick={handleLogout}
+                  startIcon={<LogOut size={16} />}
+                  variant="contained"
+                  sx={{ background: '#5c7f2a', '&:hover': { background: '#4f6d24' } }}
+                >
+                  Salir
+                </Button>
+              </Stack>
+            </Stack>
+          </Paper>
+
+          {loading ? (
+            <Paper
+              elevation={0}
+              sx={{
+                minHeight: 320,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 4,
+                background: 'rgba(255,255,255,0.78)',
               }}
             >
-              {icon}
-              {label}
-            </button>
-          ))}
-        </nav>
-      </aside>
+              <CircularProgress sx={{ color: '#5c7f2a' }} />
+            </Paper>
+          ) : error ? (
+            <Paper
+              elevation={0}
+              sx={{
+                p: 3,
+                borderRadius: 4,
+                background: 'rgba(255,255,255,0.82)',
+                border: '1px solid rgba(92,127,42,0.18)',
+              }}
+            >
+              <Typography sx={{ fontWeight: 700, color: '#5b5b40' }}>{error}</Typography>
+              <Typography sx={{ color: '#77836b', mt: 1 }}>
+                Si el token expiró, vuelve a iniciar sesión.
+              </Typography>
+              <Button sx={{ mt: 2 }} variant="contained" onClick={loadDashboard}>
+                Reintentar
+              </Button>
+            </Paper>
+          ) : (
+            <Stack spacing={2.5}>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', md: '1.1fr 0.9fr' },
+                  gap: 2.5,
+                }}
+              >
+                <Paper
+                  elevation={0}
+                  sx={{
+                    borderRadius: 4,
+                    p: 3,
+                    background: 'rgba(255,255,255,0.88)',
+                    border: '1px solid rgba(122,146,82,0.14)',
+                  }}
+                >
+                  <Stack spacing={2}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <Box>
+                        <Typography variant="caption" sx={{ letterSpacing: 2, color: '#7a9252', fontWeight: 800 }}>
+                          ACTIVIDAD GENERAL
+                        </Typography>
+                        <Typography variant="h3" sx={{ fontWeight: 900, color: '#32412a', mt: 1 }}>
+                          {metrics.total}
+                        </Typography>
+                        <Typography sx={{ color: '#77836b' }}>entradas registradas en el sistema</Typography>
+                      </Box>
 
-      {/* Main */}
-      <main style={{ flex: 1, display: "flex", flexDirection: "column", background: "#f0f7ee" }}>
-        {/* Top bar */}
-        <header style={{
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "18px 32px", background: "#f0f7ee"
-        }}>
-          <div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: "#222" }}>
-              ¡Hola, <span style={{ color: "#4a9e4a" }}>*usuario*</span>!
-            </div>
-            <div style={{ fontSize: 12, color: "#666", marginTop: 2 }}>
-              Sábado, 30 de mayo · Bienvenido de regreso
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {/* Bell */}
-            <div style={{
-              width: 38, height: 38, borderRadius: "50%", border: "1.5px solid #b2d8b2",
-              background: "white", display: "flex", alignItems: "center", justifyContent: "center",
-              cursor: "pointer"
-            }}>
-              <BellIcon />
-            </div>
-            {/* User chip */}
-            <div style={{
-              display: "flex", alignItems: "center", gap: 8,
-              background: "white", border: "1.5px solid #b2d8b2",
-              borderRadius: 20, padding: "6px 14px 6px 8px", cursor: "pointer"
-            }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: "50%", background: "#e8f5e8",
-                display: "flex", alignItems: "center", justifyContent: "center"
-              }}>
-                <UserIcon />
-              </div>
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#222" }}>*usuario*</div>
-                <div style={{ fontSize: 11, color: "#888" }}>Nivel xxxx</div>
-              </div>
-            </div>
-          </div>
-        </header>
+                      <Avatar sx={{ bgcolor: 'rgba(122,146,82,0.12)', color: '#4f6d2b', width: 56, height: 56 }}>
+                        <Activity size={28} />
+                      </Avatar>
+                    </Box>
 
-        {/* Content */}
-        <div style={{ padding: "0 32px 32px 32px", flex: 1 }}>
-          {/* Top cards row */}
-          <div style={{ display: "flex", gap: 20, marginBottom: 20 }}>
-            {/* Points card */}
-            <div style={{
-              flex: 1, background: "white", borderRadius: 16, padding: "24px 28px",
-              boxShadow: "0 1px 4px rgba(0,0,0,0.06)"
-            }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "#888", letterSpacing: 1, textTransform: "uppercase" }}>
-                  Puntos obtenidos
-                </div>
-                <div style={{
-                  width: 36, height: 36, borderRadius: 10, border: "1.5px solid #b2d8b2",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  background: "#f6fbf6"
-                }}>
-                  <InfoIcon />
-                </div>
-              </div>
+                    <Divider sx={{ borderColor: 'rgba(122,146,82,0.12)' }} />
 
-              <div style={{ fontSize: 44, fontWeight: 800, color: "#111", margin: "16px 0 12px" }}>
-                9,800
-              </div>
+                    <Box
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' },
+                        gap: 1.25,
+                      }}
+                    >
+                      {[
+                        { label: 'Hoy', value: metrics.today, tone: '#7a9252' },
+                        { label: 'Correctas', value: metrics.successful, tone: '#4f6d2b' },
+                        { label: 'Tasa', value: `${metrics.successRate}%`, tone: '#6f8e3b' },
+                        { label: 'Rol', value: role, tone: '#7a9252' },
+                      ].map((item) => (
+                        <Box
+                          key={item.label}
+                          sx={{
+                            borderRadius: 3,
+                            background: 'linear-gradient(180deg, rgba(92,127,42,0.08), rgba(255,255,255,0.2))',
+                            p: 1.5,
+                            border: '1px solid rgba(122,146,82,0.12)',
+                          }}
+                        >
+                          <Typography sx={{ fontSize: 12, color: '#7a9252', fontWeight: 800 }}>
+                            {item.label}
+                          </Typography>
+                          <Typography sx={{ fontSize: 24, fontWeight: 900, color: item.tone, lineHeight: 1.1 }}>
+                            {item.value}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Box>
+                  </Stack>
+                </Paper>
 
-              {/* Progress bar */}
-              <div style={{ position: "relative", marginBottom: 6 }}>
-                <div style={{
-                  height: 7, background: "#e0f0e0", borderRadius: 99, overflow: "hidden"
-                }}>
-                  <div style={{
-                    width: "98%", height: "100%", background: "#2d6a2d", borderRadius: 99
-                  }} />
-                </div>
-                <span style={{
-                  position: "absolute", right: 0, top: -18,
-                  fontSize: 11, color: "#4a9e4a", fontWeight: 600
-                }}>98%</span>
-              </div>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    borderRadius: 4,
+                    p: 3,
+                    background: 'rgba(255,255,255,0.88)',
+                    border: '1px solid rgba(122,146,82,0.14)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: 2,
+                  }}
+                >
+                  <Box>
+                    <Typography variant="caption" sx={{ letterSpacing: 2, color: '#7a9252', fontWeight: 800 }}>
+                      CÓDIGO QR
+                    </Typography>
+                    <Box
+                      sx={{
+                        mt: 2,
+                        height: 180,
+                        borderRadius: 4,
+                        background: 'linear-gradient(180deg, #f7fbf0, #edf5e4)',
+                        display: 'grid',
+                        placeItems: 'center',
+                        border: '1px solid rgba(92,127,42,0.14)',
+                      }}
+                    >
+                      <QrCode size={96} color="#4f6d2b" strokeWidth={1.7} />
+                    </Box>
+                  </Box>
 
-              <div style={{ fontSize: 11, color: "#aaa", marginTop: 8 }}>puntos totales</div>
-              <div style={{ fontSize: 12, color: "#4a9e4a", marginTop: 4, fontWeight: 500 }}>
-                200 pts al siguiente nivel
-              </div>
-            </div>
+                  <Stack spacing={0.75}>
+                    <Typography sx={{ fontWeight: 800, color: '#32412a' }}>Código de identificación</Typography>
+                    <Typography sx={{ color: '#6d7d60' }}>
+                      Usuario #{profile?.id || localStorage.getItem('id') || '---'} listo para escaneo.
+                    </Typography>
+                  </Stack>
+                </Paper>
+              </Box>
 
-            {/* QR card */}
-            <div style={{
-              width: 320, background: "white", borderRadius: 16, padding: "24px 28px",
-              boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-              display: "flex", flexDirection: "column", alignItems: "flex-start"
-            }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#888", letterSpacing: 1, textTransform: "uppercase", marginBottom: 16 }}>
-                Mi código QR
-              </div>
-              <div style={{
-                background: "#f0f7ee", borderRadius: 16, padding: 20,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                width: "100%", boxSizing: "border-box"
-              }}>
-                <QRIcon />
-              </div>
-              <div style={{ textAlign: "center", width: "100%", marginTop: 14 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#222" }}>Código de identificación</div>
-                <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>Escanea para registrar actividad</div>
-              </div>
-            </div>
-          </div>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', lg: '1.2fr 0.8fr' },
+                  gap: 2.5,
+                }}
+              >
+                <Paper
+                  elevation={0}
+                  sx={{
+                    borderRadius: 4,
+                    p: 3,
+                    background: 'rgba(255,255,255,0.88)',
+                    border: '1px solid rgba(122,146,82,0.14)',
+                  }}
+                >
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+                    <Box>
+                      <Typography variant="caption" sx={{ letterSpacing: 2, color: '#7a9252', fontWeight: 800 }}>
+                        HISTORIAL RECIENTE
+                      </Typography>
+                      <Typography variant="h6" sx={{ fontWeight: 800, color: '#32412a' }}>
+                        Últimas actividades
+                      </Typography>
+                    </Box>
+                    <Chip label={`${logs.length} eventos`} sx={{ background: 'rgba(92,127,42,0.12)', color: '#4f6d2b' }} />
+                  </Stack>
 
-          {/* News card */}
-          <div style={{
-            background: "white", borderRadius: 16, padding: "24px 28px",
-            boxShadow: "0 1px 4px rgba(0,0,0,0.06)"
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#888", letterSpacing: 1, textTransform: "uppercase" }}>
-                Noticias y actualizaciones
-              </div>
-              <span style={{
-                background: "#e8f5e8", color: "#2d6a2d", borderRadius: 20,
-                padding: "4px 12px", fontSize: 12, fontWeight: 600
-              }}>3 nuevas</span>
-            </div>
+                  <Stack spacing={1.5}>
+                    {logs.slice(0, 5).map((log) => (
+                      <Box
+                        key={log.id}
+                        sx={{
+                          display: 'grid',
+                          gridTemplateColumns: 'auto 1fr auto',
+                          gap: 1.5,
+                          alignItems: 'center',
+                          p: 1.5,
+                          borderRadius: 3,
+                          background: 'linear-gradient(180deg, rgba(122,146,82,0.05), rgba(255,255,255,0.4))',
+                          border: '1px solid rgba(122,146,82,0.1)',
+                        }}
+                      >
+                        <Avatar sx={{ width: 42, height: 42, bgcolor: 'rgba(92,127,42,0.12)', color: '#4f6d2b' }}>
+                          <LayoutDashboard size={18} />
+                        </Avatar>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-              {news.map((item, i) => (
-                <div key={i} style={{
-                  display: "flex", alignItems: "center", justifyContent: "space-between",
-                  padding: "14px 0",
-                  borderBottom: i < news.length - 1 ? "1px solid #f0f7ee" : "none"
-                }}>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                    <span style={{
-                      width: 9, height: 9, borderRadius: "50%", background: "#4a9e4a",
-                      flexShrink: 0, marginTop: 5
-                    }} />
-                    <div>
-                      <div style={{ fontSize: 14, color: "#222", fontWeight: 500 }}>{item.text}</div>
-                      <div style={{ fontSize: 12, color: "#4a9e4a", marginTop: 3 }}>{item.time}</div>
-                    </div>
-                  </div>
-                  <div style={{
-                    display: "flex", alignItems: "center", gap: 5,
-                    border: "1.5px solid #b2d8b2", borderRadius: 20,
-                    padding: "4px 12px", fontSize: 12, color: "#2d6a2d",
-                    fontWeight: 500, whiteSpace: "nowrap", marginLeft: 16,
-                    background: "white"
-                  }}>
+                        <Box>
+                          <Typography sx={{ fontWeight: 700, color: '#32412a' }}>
+                            {log.action}
+                            {log.item ? ` · ${log.item}` : ''}
+                          </Typography>
+                          <Typography sx={{ color: '#6d7d60', fontSize: 14 }}>
+                            {log.details || 'Sin detalles adicionales'}
+                          </Typography>
+                          <Typography sx={{ color: '#8a967d', fontSize: 12, mt: 0.25 }}>
+                            {formatDate(log.timestamp)}
+                          </Typography>
+                        </Box>
+
+                        <Chip
+                          label={statusLabel(log.status)}
+                          sx={{
+                            textTransform: 'capitalize',
+                            background:
+                              statusLabel(log.status) === 'error'
+                                ? 'rgba(151, 52, 52, 0.12)'
+                                : 'rgba(92,127,42,0.12)',
+                            color: statusLabel(log.status) === 'error' ? '#8a3e3e' : '#4f6d2b',
+                            fontWeight: 700,
+                          }}
+                        />
+                      </Box>
+                    ))}
+
+                    {logs.length === 0 && (
+                      <Typography sx={{ color: '#6d7d60' }}>
+                        Todavía no hay registros para mostrar.
+                      </Typography>
+                    )}
+                  </Stack>
+                </Paper>
+
+                <Paper
+                  elevation={0}
+                  sx={{
+                    borderRadius: 4,
+                    p: 3,
+                    background: 'rgba(255,255,255,0.88)',
+                    border: '1px solid rgba(122,146,82,0.14)',
+                  }}
+                >
+                  <Typography variant="caption" sx={{ letterSpacing: 2, color: '#7a9252', fontWeight: 800 }}>
+                    ACCIONES RÁPIDAS
+                  </Typography>
+
+                  <Stack spacing={1.25} sx={{ mt: 2 }}>
+                    {navItems.map((item) => (
+                      <Button
+                        key={item.to}
+                        component={Link}
+                        to={item.to}
+                        startIcon={item.icon}
+                        variant="outlined"
+                        sx={{
+                          justifyContent: 'flex-start',
+                          borderColor: 'rgba(122,146,82,0.18)',
+                          color: '#4f6d2b',
+                          py: 1.1,
+                        }}
+                      >
+                        {item.label}
+                      </Button>
+                    ))}
+                  </Stack>
+
+                  <Divider sx={{ my: 2, borderColor: 'rgba(122,146,82,0.12)' }} />
+
+                  <Typography sx={{ color: '#6d7d60' }}>
+                    {isMobile
+                      ? 'La navegación principal se mantiene aquí abajo para uso con una mano.'
+                      : 'Diseño pensado para uso móvil primero, con controles grandes y lectura rápida.'}
+                  </Typography>
+                </Paper>
+              </Box>
+            </Stack>
+          )}
+        </Stack>
+      </Container>
+
+      {isMobile && !loading && !error && (
+        <Box
+          sx={{
+            position: 'fixed',
+            left: 12,
+            right: 12,
+            bottom: 12,
+            zIndex: 20,
+          }}
+        >
+          <Paper
+            elevation={8}
+            sx={{
+              borderRadius: 999,
+              px: 1,
+              py: 0.75,
+              background: 'rgba(247,251,240,0.98)',
+              border: '1px solid rgba(92,127,42,0.14)',
+            }}
+          >
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              {navItems.map((item) => (
+                <Button
+                  key={item.to}
+                  component={Link}
+                  to={item.to}
+                  sx={{
+                    minWidth: 0,
+                    flex: 1,
+                    py: 1,
+                    color: '#4f6d2b',
+                    borderRadius: 999,
+                  }}
+                >
+                  <Stack spacing={0.2} alignItems="center">
                     {item.icon}
-                    {item.tag}
-                  </div>
-                </div>
+                    <Typography sx={{ fontSize: 11, fontWeight: 700 }}>{item.label}</Typography>
+                  </Stack>
+                </Button>
               ))}
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
+            </Stack>
+          </Paper>
+        </Box>
+      )}
+    </Box>
   );
 }

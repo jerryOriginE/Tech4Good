@@ -140,7 +140,7 @@ const Navbar = () => {
           top: 0,
           left: 0,
           width: '100%',
-          background: 'linear-gradient(90deg, #00e5ff 0%, #0099cc 100%)',
+          background: 'linear-gradient(90deg, #7a9252 0%, #5c7f2a 100%)',
           color: '#0a0a0f',
           display: showPromoBanner ? 'flex' : 'none',
           justifyContent: 'space-between',
@@ -166,7 +166,7 @@ const Navbar = () => {
             color: '#0a0a0f',
             fontWeight: 700,
             letterSpacing: '0.5px',
-            textShadow: '0 0 4px rgba(0, 255, 255, 0.4)',
+            textShadow: '0 0 4px rgba(122, 146, 82, 0.4)',
           }}
         >
           {bannerMessage}
@@ -176,7 +176,7 @@ const Navbar = () => {
           onClick={() => setShowPromoBanner(false)}
           sx={{
             color: '#0a0a0f',
-            backgroundColor: 'rgba(255,255,255,0.15)',
+            backgroundColor: 'rgba(255,255,255,0.18)',
             borderRadius: '12px',
             p: 0.5,
             ml: 2,
@@ -199,10 +199,10 @@ const Navbar = () => {
         <AppBar
           position="fixed"
           sx={{
-            background: 'rgba(0, 10, 25, 0.9)',  // Increase opacity to make navbar darker
+            background: 'rgba(243, 248, 235, 0.92)',
             backdropFilter: 'blur(12px)',
-            borderBottom: '1px solid rgba(0, 191, 255, 0.3)',
-            boxShadow: '0 0 25px rgba(0,191,255,0.2)',
+            borderBottom: '1px solid rgba(122, 146, 82, 0.22)',
+            boxShadow: '0 0 25px rgba(92,127,42,0.12)',
           }}
         >
 
@@ -214,7 +214,7 @@ const Navbar = () => {
               left: 0,
               height: '2px',
               width: '100%',
-              background: 'linear-gradient(90deg, transparent, #00e5ff, transparent)',
+              background: 'linear-gradient(90deg, transparent, #5c7f2a, transparent)',
               animation: 'scan 3s linear infinite',
               '@keyframes scan': {
                 '0%': { transform: 'translateX(-100%)' },
@@ -228,12 +228,12 @@ const Navbar = () => {
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               {['admin', 'mentor', 'senior', 'member', 'guest'].includes(userInfo?.role) && (
-            <IconButton onClick={() => setDrawerOpen(true)} sx={{ color: "#00e5ff", mr: 1 }}>
+            <IconButton onClick={() => setDrawerOpen(true)} sx={{ color: "#5c7f2a", mr: 1 }}>
               <MenuIcon />
             </IconButton>)}
               <motion.div
                 animate={{
-                  textShadow: ['0 0 5px #00bfff', '0 0 20px #00e5ff', '0 0 5px #00bfff'],
+                  textShadow: ['0 0 5px #5c7f2a', '0 0 20px #7a9252', '0 0 5px #5c7f2a'],
                 }}
                 transition={{ duration: 3, repeat: Infinity }}
               >
@@ -242,11 +242,11 @@ const Navbar = () => {
                   sx={{
                     fontWeight: 700,
                     letterSpacing: 1.5,
-                    color: '#00BFFF',
+                    color: '#5c7f2a',
                     fontFamily: 'Orbitron, sans-serif',
                   }}
                 >
-                  BALAM SERVER
+                  ARS SYSTEM
                 </Typography>
               </motion.div>
 
@@ -265,7 +265,7 @@ const Navbar = () => {
                 }}
               >
                 {checkingBackend ? (
-                  <CircularProgress size={12} sx={{ color: '#00e5ff' }} />
+                  <CircularProgress size={12} sx={{ color: '#5c7f2a' }} />
                 ) : (
                   <Box
                     component={motion.div}
@@ -278,10 +278,10 @@ const Navbar = () => {
                       width: 8,
                       height: 8,
                       borderRadius: '50%',
-                      backgroundColor: isBackendAwake ? '#00ff7f' : '#00e5ff',
+                      backgroundColor: isBackendAwake ? '#5c7f2a' : '#7a9252',
                       boxShadow: isBackendAwake
-                        ? '0 0 10px #00ff7f'
-                        : '0 0 10px #00e5ff',
+                        ? '0 0 10px #5c7f2a'
+                        : '0 0 10px #7a9252',
                     }}
                   />
                 )}
@@ -325,7 +325,7 @@ const Navbar = () => {
                         bottom: 0,
                         width: 0,
                         height: '2px',
-                        background: 'linear-gradient(90deg, #00e5ff, #00bfff)',
+                        background: 'linear-gradient(90deg, #7a9252, #5c7f2a)',
                         transition: 'width 0.3s ease',
                       },
                       '&:hover::after': { width: '100%' },
@@ -362,7 +362,7 @@ const Navbar = () => {
                     sx: {
                       backgroundColor: '#001a33',
                       color: '#a8cfff',
-                      border: '1px solid #00bfff55',
+                      border: '1px solid rgba(122,146,82,0.35)',
                       mt: 1,
                     },
                   }}
@@ -409,12 +409,12 @@ const Navbar = () => {
                     sx={{
                       width: 28,
                       height: 28,
-                      bgcolor: '#00BFFF',
+                      bgcolor: '#5c7f2a',
                       fontSize: '0.75rem',
                       color: '#001a33',
                       fontWeight: 'bold',
                       mr: 1,
-                      boxShadow: '0 0 10px #00e5ff88',
+                      boxShadow: '0 0 10px rgba(92,127,42,0.35)',
                     }}
                   >
                     {userInfo?.display_name?.[0]?.toUpperCase() ||
@@ -429,7 +429,7 @@ const Navbar = () => {
                     <Typography
                       variant="caption"
                       sx={{
-                        color: userInfo?.role === 'admin' ? '#00e5ff' : '#66ccff',
+                        color: userInfo?.role === 'admin' ? '#5c7f2a' : '#7a9252',
                         fontSize: '0.7rem',
                         textTransform: 'capitalize',
                       }}
@@ -462,7 +462,7 @@ const Navbar = () => {
                   component={Link}
                   to="/login"
                   sx={{
-                    color: '#00BFFF',
+                    color: '#5c7f2a',
                     fontWeight: 600,
                     fontSize: '0.85rem',
                     px: 1.5,
@@ -490,14 +490,14 @@ const Navbar = () => {
                     sx={{
                       width: 30,
                       height: 30,
-                      bgcolor: '#00BFFF',
+                      bgcolor: '#5c7f2a',
                       fontSize: '0.8rem',
                       color: '#001a33',
                       fontWeight: 'bold',
-                      boxShadow: '0 0 10px #00e5ff88',
+                      boxShadow: '0 0 10px rgba(92,127,42,0.35)',
                       transition: '0.2s',
                       '&:hover': {
-                        boxShadow: '0 0 15px #00e5ffcc',
+                        boxShadow: '0 0 15px rgba(92,127,42,0.55)',
                         transform: 'scale(1.08)',
                       },
                     }}
@@ -509,7 +509,7 @@ const Navbar = () => {
                 </Box>
               )}
 
-              <IconButton onClick={handleMenuOpen} sx={{ color: '#00e5ff' }}>
+              <IconButton onClick={handleMenuOpen} sx={{ color: '#5c7f2a' }}>
                 <MenuIcon />
               </IconButton>
 
@@ -521,7 +521,7 @@ const Navbar = () => {
                   sx: {
                     backgroundColor: '#001a33',
                     color: '#a8cfff',
-                    border: '1px solid #00bfff55',
+                    border: '1px solid rgba(122,146,82,0.35)',
                     mt: 1,
                   },
                 }}

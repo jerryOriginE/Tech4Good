@@ -7,7 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 const allowedOrigins = [
-    "https:://tech4good.balamserver.top",
+  "https://tech4good.balamserver.top",
     "http://localhost:3000"
 ]
 
@@ -43,6 +43,26 @@ routes.forEach(route => {
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK' });
 })
+
+app.get('/stats', async (_req, res) => {
+  try {
+    const [usersResult, logsResult, latestLog] = await Promise.all([
+      db('users').count({ count: '*' }),
+      db('logs').count({ count: '*' }),
+      db('logs').select('timestamp').orderBy('timestamp', 'desc').first(),
+    ]);
+
+    res.json({
+      users: Number(usersResult?.[0]?.count || 0),
+      logs: Number(logsResult?.[0]?.count || 0),
+      lastActivity: latestLog?.timestamp || null,
+      status: 'online',
+    });
+  } catch (err) {
+    console.error('Error loading stats:', err);
+    res.status(500).json({ message: 'Error loading stats' });
+  }
+});
 
 app.get('/', (req, res) => {
   res.send(`

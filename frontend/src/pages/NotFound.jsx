@@ -1,14 +1,16 @@
 import { Box, Typography, Button, Paper } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { MapPinned } from 'lucide-react';
 
 const NotFound = () => (
   <Paper
     sx={{
-      height: '100vh',
-      width: '100vw',
-      background: 'radial-gradient(circle at top left, #000000 20%, #00111f 100%)',
-      color: 'white',
+      minHeight: '100vh',
+      width: '100%',
+      background:
+        'radial-gradient(circle at top left, rgba(182, 222, 127, 0.22) 0%, rgba(243, 248, 235, 0.98) 36%, #edf5e4 100%)',
+      color: '#32412a',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -16,80 +18,94 @@ const NotFound = () => (
       textAlign: 'center',
       overflow: 'hidden',
       position: 'relative',
-      p: 4,
+      p: 3,
     }}
     elevation={0}
   >
-    {/* Blue glow background */}
     <Box
       sx={{
         position: 'absolute',
         inset: 0,
         background:
-          'radial-gradient(circle at 50% 50%, rgba(0,191,255,0.15), transparent 70%)',
-        animation: 'glow 6s infinite alternate',
-        zIndex: 0,
+          'radial-gradient(circle at 50% 40%, rgba(122,146,82,0.12), transparent 62%)',
+        animation: 'floatGlow 7s ease-in-out infinite alternate',
       }}
     />
 
     <motion.div
-      initial={{ opacity: 0, y: -30 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1 }}
-      style={{ zIndex: 1 }}
+      transition={{ duration: 0.5 }}
+      style={{ zIndex: 1, width: '100%', maxWidth: 460 }}
     >
-      <Typography
-        variant="h2"
+      <Paper
+        elevation={0}
         sx={{
-          fontWeight: 800,
-          color: '#00BFFF',
-          textShadow: '0 0 30px rgba(0,191,255,0.7)',
-          fontFamily: 'Orbitron, sans-serif',
-          letterSpacing: 3,
-          mb: 2,
+          p: { xs: 3, sm: 4 },
+          borderRadius: 5,
+          background: 'rgba(255,255,255,0.9)',
+          border: '1px solid rgba(122,146,82,0.14)',
+          boxShadow: '0 18px 50px rgba(91, 116, 49, 0.12)',
         }}
       >
-        404
-      </Typography>
+        <MapPinned size={72} color="#5c7f2a" strokeWidth={1.7} />
 
-      <Typography
-        variant="h5"
-        sx={{
-          mb: 4,
-          color: '#a8cfff',
-          fontFamily: 'Orbitron, sans-serif',
-        }}
-      >
-        Página no encontrada
-      </Typography>
-
-      <motion.div whileHover={{ scale: 1.05 }}>
-        <Button
-          variant="contained"
-          component={Link}
-          to="/"
+        <Typography
+          variant="h2"
           sx={{
-            bgcolor: '#00BFFF',
-            color: '#000',
-            fontWeight: 600,
-            px: 3,
-            py: 1.2,
-            borderRadius: 2,
-            '&:hover': {
-              bgcolor: '#00A2E8',
-              boxShadow: '0 0 25px #00BFFF',
-            },
+            fontWeight: 900,
+            color: '#5c7f2a',
+            letterSpacing: 2,
+            mt: 2,
           }}
         >
-          Regresar al Inicio
-        </Button>
-      </motion.div>
+          404
+        </Typography>
+
+        <Typography
+          variant="h5"
+          sx={{
+            mt: 1,
+            mb: 1,
+            color: '#314028',
+            fontWeight: 800,
+          }}
+        >
+          Página no encontrada
+        </Typography>
+
+        <Typography sx={{ mb: 3, color: '#6d7d60' }}>
+          La ruta no existe o fue movida. Regresa al inicio para seguir navegando.
+        </Typography>
+
+        <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
+          <Button
+            variant="contained"
+            component={Link}
+            to="/"
+            sx={{
+              bgcolor: '#5c7f2a',
+              color: '#fff',
+              fontWeight: 800,
+              px: 3,
+              py: 1.2,
+              borderRadius: 999,
+              '&:hover': {
+                bgcolor: '#4f6d24',
+                boxShadow: '0 14px 30px rgba(92,127,42,0.22)',
+              },
+            }}
+          >
+            Volver al inicio
+          </Button>
+        </motion.div>
+      </Paper>
     </motion.div>
 
     <style>{`
-      @keyframes glow {
-        from { opacity: 0.4; transform: scale(1); }
-        to { opacity: 1; transform: scale(1.05); }
+      @keyframes floatGlow {
+        from { opacity: 0.5; transform: scale(1); }
+        to { opacity: 1; transform: scale(1.03); }
       }
     `}</style>
   </Paper>

@@ -20,5 +20,5 @@ export default function useServerHealth() {
     };
 
     check();
-  }, []);
+  }, [setServerOnline, setChecked]);
 }

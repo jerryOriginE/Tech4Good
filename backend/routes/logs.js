@@ -11,7 +11,7 @@ router.get('/health', (_, res) => {
 
 router.get('/instance/:instanceId', getInstanceLogs);
 
-router.get('/', authenticate, authorize('admin', 'mentor', 'senior'), getLogs);
+router.get('/', authenticate, authorize('admin', 'member'), getLogs);
 
 
 module.exports = router;

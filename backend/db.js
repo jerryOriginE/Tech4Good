@@ -28,8 +28,31 @@ async function initializeTables() {
         table.string('role').defaultTo('user'); // 'admin' or 'user'
         table.timestamp('created_at').defaultTo(db.fn.now());
         table.timestamp('last_updated').defaultTo(db.fn.now());
+        table.string('profile_picture_url');
       });
       console.log('Created users table');
+    } else {
+      const hasProfilePictureUrl = await db.schema.hasColumn('users', 'profile_picture_url');
+      if (!hasProfilePictureUrl) {
+        await db.schema.alterTable('users', (table) => {
+          table.string('profile_picture_url');
+        });
+        console.log('Added profile_picture_url column to users table');
+      }
+    }
+
+    const hasLogs = await db.schema.hasTable('logs');
+    if (!hasLogs) {
+      await db.schema.createTable('logs', (table) => {
+        table.increments('id').primary();
+        table.integer('user_id').references('id').inTable('users').onDelete('SET NULL');
+        table.string('action').notNullable();
+        table.string('item');
+        table.text('details');
+        table.string('status').defaultTo('success');
+        table.timestamp('timestamp').defaultTo(db.fn.now());
+      });
+      console.log('Created logs table');
     }
 
     console.log('Database initialized successfully');

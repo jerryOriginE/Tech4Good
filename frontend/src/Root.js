@@ -6,14 +6,20 @@ import App from './App';
 
 const theme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: 'light',
     background: {
-      default: '#000814',
-      paper: '#001122',
+      default: '#eef5e6',
+      paper: '#ffffff',
     },
     text: {
-      primary: '#ffffff',
+      primary: '#32412a',
     },
+    primary: {
+      main: '#5c7f2a',
+    },
+  },
+  shape: {
+    borderRadius: 16,
   },
 });
 
@@ -23,7 +29,7 @@ function Root() {
       <CssBaseline />
       <div
         style={{
-          background: '#000814',
+          background: 'linear-gradient(180deg, #eef5e6 0%, #edf5e4 100%)',
           minHeight: '100vh',
           overflow: 'hidden',
         }}
